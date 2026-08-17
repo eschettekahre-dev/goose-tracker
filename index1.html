@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>鹅鸭杀记录器</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei',sans-serif;background:#1a2532;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:10px}
+.container{width:100%;max-width:850px;background:#f5efe0;border-radius:25px;padding:20px 15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+h1{text-align:center;color:#2f4d3f;font-size:1.5rem;margin-bottom:5px}
+.subtitle{text-align:center;color:#8b7a5e;font-size:.85rem;margin-bottom:15px}
+.section{background:#fff;border-radius:15px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.section-title{font-weight:700;color:#2f4d3f;font-size:1rem;margin-bottom:8px;border-bottom:2px solid #c9a05c;padding-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.count-badge{background:#c9a05c;color:#1f2a36;padding:2px 10px;border-radius:12px;font-size:.75rem}
+.player-input{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.player-input input{flex:1;min-width:100px;padding:8px 12px;border:2px solid #c9a05c;border-radius:20px;font-size:.9rem;outline:none}
+button{background:#c9a05c;color:#1f2a36;border:none;padding:8px 14px;border-radius:20px;font-weight:700;cursor:pointer;font-size:.85rem;transition:.2s}
+button:hover{background:#b58c45;color:#fff}
+.player-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-height:80px;overflow-y:auto}
+.player-tag{background:#2f4d3f;color:#f5e7c8;padding:4px 10px;border-radius:15px;font-size:.8rem;display:flex;align-items:center;gap:4px;cursor:pointer;border:2px solid transparent}
+.player-tag.selected{border-color:#f39c12;background:#3d5a4a}
+.player-tag button{background:none;color:#ffb38a;border:none;font-size:.9rem;cursor:pointer;padding:0}
+.two-column{display:flex;gap:10px;flex-wrap:wrap}
+.two-column>div{flex:1;min-width:250px}
+.identity-tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.identity-tab{padding:5px 10px;border-radius:12px;font-size:.75rem;font-weight:700;cursor:pointer;border:2px solid #c9a05c;background:#f9f2e7;color:#2f4d3f}
+.identity-tab.active{background:#2f4d3f;color:#f5e7c8;border-color:#2f4d3f}
+.identity-section{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:180px;overflow-y:auto}
+.identity-card{background:#f9f2e7;border:2px solid #c9a05c;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center;width:65px;flex-shrink:0}
+.identity-card.selected{border-color:#f39c12;background:#fff3e0}
+.identity-card .identity-avatar{font-size:1.5rem;display:block}
+.identity-card .identity-name{font-size:.6rem;font-weight:700;color:#2f4d3f;display:block}
+.marked-players{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:200px;overflow-y:auto}
+.marked-player-card{border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:5px;font-size:.8rem;border:2px solid #c9a05c}
+.marked-player-card.goose{background:#d4edda;border-color:#28a745}
+.marked-player-card.duck{background:#f8d7da;border-color:#dc3545}
+.marked-player-card.neutral{background:#fff3cd;border-color:#ffc107}
+.marked-player-card .avatar{font-size:1.3rem}
+.marked-player-card .name{font-weight:700;color:#2f4d3f}
+.marked-player-card .identity{font-size:.7rem}
+.marked-player-card .solo-badge{background:#e74c3c;color:#fff;font-size:.6rem;padding:2px 6px;border-radius:8px;font-weight:700}
+.marked-player-card .remove-btn{background:none;color:#c0392b;border:none;font-size:.9rem;cursor:pointer;padding:0}
+.btn-group{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.btn-group button{flex:1;font-size:.8rem;padding:7px 8px}
+.btn-suspicious{background:#e8a87c}
+.btn-important{background:#85b8a0}
+.btn-solo{background:#e74c3c;color:#fff}
+.round-input{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.round-input label{font-size:.8rem;font-weight:700;color:#2f4d3f}
+.round-input input{width:60px;padding:5px 8px;border:2px solid #c9a05c;border-radius:10px;font-size:.85rem;text-align:center}
+.group-select{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.group-select select{flex:1;min-width:80px;padding:6px;border:2px solid #c9a05c;border-radius:12px;font-size:.8rem;cursor:pointer}
+.speech-input-area{margin-top:8px;background:#f9f2e7;border-radius:10px;padding:8px}
+.speech-item{display:flex;gap:5px;margin-bottom:5px;align-items:center;flex-wrap:wrap}
+.speech-item select{padding:5px 8px;border:2px solid #c9a05c;border-radius:10px;font-size:.75rem;min-width:80px}
+.speech-item input{flex:1;min-width:120px;padding:5px 10px;border:2px solid #c9a05c;border-radius:10px;font-size:.8rem}
+.speech-item .remove-speech{background:none;color:#c0392b;border:none;font-size:1rem;cursor:pointer}
+.round-groups{margin-top:10px;max-height:350px;overflow-y:auto}
+.round-group{margin-bottom:8px;border:2px solid #c9a05c;border-radius:10px;background:#fdf9f0;overflow:hidden}
+.round-group-header{background:#2f4d3f;color:#f5e7c8;padding:6px 10px;font-weight:700;font-size:.85rem;display:flex;justify-content:space-between}
+.round-group-content{padding:8px 10px}
+.group-record-item{background:#fffcf5;border-left:4px solid #c9a05c;padding:6px 10px;margin-bottom:4px;border-radius:4px;font-size:.8rem}
+.group-record-item .speech-text{color:#6b4a2b;font-size:.75rem;margin-top:3px;padding-left:10px}
+.group-record-item .edit-btn{background:#3498db;color:#fff;border:none;padding:2px 8px;border-radius:8px;font-size:.7rem;cursor:pointer;margin-left:5px}
+.group-record-item .delete-btn{background:none;color:#c0392b;border:none;font-size:.9rem;cursor:pointer;float:right}
+.note-input{display:flex;gap:6px;margin-top:8px}
+.note-input input{flex:1;padding:8px 12px;border:2px solid #c9a05c;border-radius:18px;font-size:.85rem}
+.notes-list{max-height:150px;overflow-y:auto;margin-top:8px}
+.note-item{background:#fffcf5;border-left:4px solid #85b8a0;padding:6px 10px;margin-bottom:4px;border-radius:6px;font-size:.85rem;display:flex;justify-content:space-between}
+.footer-btns{display:flex;gap:8px;margin-top:12px}
+.footer-btns button{flex:1}
+.btn-clear{background:#e74c3c;color:#fff}
+.btn-copy{background:#3498db;color:#fff}
+.selected-info{margin-top:6px;font-size:.8rem;color:#8b7a5e;background:#f9f2e7;padding:6px 10px;border-radius:10px}
+.edit-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:100;justify-content:center;align-items:center}
+.edit-modal-content{background:#fff;border-radius:15px;padding:20px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🦆 鹅鸭杀记录器</h1>
+<p class="subtitle">轮次分组|单走标记|阵营颜色</p>
+<div class="section">
+<div class="section-title"><span>👥 玩家列表</span><span class="count-badge" id="playerCount">0/16</span></div>
+<div class="player-input"><input type="text" id="playerInput" placeholder="输入玩家昵称" maxlength="20"><button onclick="addPlayer()">➕添加</button><button onclick="quickAdd16()">🃏快速16人</button></div>
+<div id="playerTags" class="player-tags"></div>
+</div>
+<div class="two-column">
+<div class="section">
+<div class="section-title">🎭 选择身份</div>
+<div class="identity-tabs" id="identityTabs"></div>
+<div id="identitySection" class="identity-section"></div>
+<div class="selected-info" id="selectedInfo">当前选中：无</div>
+<div class="btn-group"><button class="btn-suspicious" onclick="markIdentity('suspicious')">⚠️可疑</button><button class="btn-important" onclick="markIdentity('confirmed')">✅确认</button><button class="btn-solo" onclick="markSolo()">🚶单走</button><button onclick="clearSelection()">🔄清除</button></div>
+</div>
+<div class="section">
+<div class="section-title"><span>📋 已标记身份</span><span class="count-badge" id="markedCount">0</span></div>
+<div id="markedPlayers" class="marked-players"><p style="color:#a48e6b;font-size:.8rem">暂无标记</p></div>
+</div>
+</div>
+<div class="section">
+<div class="section-title"><span>🔗 记录抱团</span><span class="count-badge" id="groupRecordCount">0</span></div>
+<div class="round-input"><label>🔄轮次：</label><input type="number" id="roundNumber" min="1" value="1"></div>
+<div id="groupSelects" class="group-select"></div>
+<div class="speech-input-area"><p style="font-size:.75rem;color:#8b7a5e;margin-bottom:5px">💬抱团成员发言：</p><div id="speechItems"></div><button onclick="addSpeechItem()" style="font-size:.75rem;padding:5px 10px">➕添加发言</button></div>
+<div class="btn-group"><button onclick="addGroupRecord(false)">📝记录抱团</button><button class="btn-suspicious" onclick="addGroupRecord(true)">⚠️抱团+可疑</button><button onclick="resetGroupSelects()">🔄重置</button></div>
+<div id="roundGroups" class="round-groups"><p style="color:#a48e6b;font-size:.8rem;text-align:center">暂无抱团记录</p></div>
+</div>
+<div class="section">
+<div class="section-title">📋 重要线索</div>
+<div class="note-input"><input type="text" id="importantInput" placeholder="输入重要线索..." maxlength="120"><button class="btn-important" onclick="addImportant()">📋记录</button></div>
+<div id="notesList" class="notes-list"><p style="color:#a48e6b;font-size:.8rem;text-align:center">暂无线索</p></div>
+</div>
+<div class="footer-btns"><button class="btn-clear" onclick="clearAll()">🧹清空</button><button class="btn-copy" onclick="copyAll()">📋复制</button></div>
+</div>
+<div class="edit-modal" id="editModal"><div class="edit-modal-content"><h3 style="margin-bottom:10px">✏️修改抱团发言</h3><div id="editSpeechArea"></div><div style="margin-top:10px;display:flex;gap:8px"><button onclick="saveEdit()">💾保存</button><button onclick="closeEdit()">取消</button></div></div></div>
+<script>
+let players=[],markedPlayers=[],groupRecords=[],importantNotes=[],selectedPlayer=null,selectedIdentity=null,currentTab='goose',editingGroupIndex=null;
+const MAX_PLAYERS=16,GROUP_COUNT=6;
+const IDENTITIES={
+goose:[{name:'大白鹅',avatar:'🦆'},{name:'警长',avatar:'⭐'},{name:'正义使者',avatar:'⚖️'},{name:'加拿大鹅',avatar:'🪿'},{name:'侦探',avatar:'🔍'},{name:'通灵者',avatar:'🔮'},{name:'观鸟者',avatar:'🔭'},{name:'殡仪员',avatar:'⚰️'},{name:'模仿者',avatar:'🎭'},{name:'网红',avatar:'📱'},{name:'肉汁',avatar:'🍖'},{name:'工程师',avatar:'🔧'},{name:'保镖',avatar:'🛡️'},{name:'复仇者',avatar:'⚔️'},{name:'星界行者',avatar:'🌌'},{name:'政治家',avatar:'🏛️'},{name:'锁匠',avatar:'🔑'},{name:'跟踪者',avatar:'👣'},{name:'冒险家',avatar:'🧭'},{name:'恋人(鹅)',avatar:'💕'},{name:'技术员',avatar:'💻'},{name:'超能力鹅',avatar:'🧠'}],
+duck:[{name:'普通鸭',avatar:'🦢'},{name:'专业杀手',avatar:'🔪'},{name:'刺客',avatar:'🗡️'},{name:'静音鸭',avatar:'🤐'},{name:'变形鸭',avatar:'🦎'},{name:'身份窃贼',avatar:'🎭'},{name:'食鸟鸭',avatar:'🍽️'},{name:'爆炸王',avatar:'💣'},{name:'忍者',avatar:'🥷'},{name:'连环杀手',avatar:'🔪'},{name:'隐形鸭',avatar:'👻'},{name:'间谍',avatar:'🕵️'},{name:'雇佣杀手',avatar:'💰'},{name:'丧葬者',avatar:'⚰️'},{name:'派对鸭',avatar:'🎉'},{name:'告密者',avatar:'📢'},{name:'剑客鸭',avatar:'⚔️'},{name:'术士',avatar:'🧙'}],
+neutral:[{name:'呆呆鸟',avatar:'🐦'},{name:'鹈鹕',avatar:'🦤'},{name:'鸽子',avatar:'🕊️'},{name:'秃鹫',avatar:'🦅'},{name:'猎鹰',avatar:'🦅'},{name:'喜鹊',avatar:'🐦'},{name:'巫医',avatar:'🧪'},{name:'布谷鸟',avatar:'🐦'},{name:'渡鸦',avatar:'🐦'}]};
+const TAB_LABELS={goose:'🦆鹅阵营',duck:'🦢鸭阵营',neutral:'🕊️中立阵营'};
+function getIdentityCamp(n){if(IDENTITIES.goose.some(i=>i.name===n))return'goose';if(IDENTITIES.duck.some(i=>i.name===n))return'duck';return'neutral'}
+function init(){try{const sp=localStorage.getItem('g_pl'),sm=localStorage.getItem('g_mk'),sg=localStorage.getItem('g_gr'),si=localStorage.getItem('g_im');if(sp)players=JSON.parse(sp);if(sm)markedPlayers=JSON.parse(sm);if(sg)groupRecords=JSON.parse(sg);if(si)importantNotes=JSON.parse(si)}catch(e){}createGroupSelects();renderTabs();renderIdentities();renderPlayers();renderMarkedPlayers();renderRoundGroups();renderImportantNotes();updateSelectedInfo()}
+function save(){localStorage.setItem('g_pl',JSON.stringify(players));localStorage.setItem('g_mk',JSON.stringify(markedPlayers));localStorage.setItem('g_gr',JSON.stringify(groupRecords));localStorage.setItem('g_im',JSON.stringify(importantNotes))}
+function renderTabs(){const c=document.getElementById('identityTabs');c.innerHTML='';Object.keys(TAB_LABELS).forEach(k=>{const t=document.createElement('div');t.className='identity-tab'+(k===currentTab?' active':'');t.textContent=TAB_LABELS[k];t.onclick=()=>{currentTab=k;renderTabs();renderIdentities()};c.appendChild(t)})}
+function renderIdentities(){const c=document.getElementById('identitySection');c.innerHTML='';IDENTITIES[currentTab].forEach(id=>{const d=document.createElement('div');d.className='identity-card';d.innerHTML=`<span class="identity-avatar">${id.avatar}</span><span class="identity-name">${id.name}</span>`;d.onclick=()=>selectIdentity(id.name);c.appendChild(d)})}
+function selectIdentity(n){selectedIdentity=n;document.querySelectorAll('.identity-card').forEach(c=>c.classList.remove('selected'));const cards=document.querySelectorAll('.identity-card');cards.forEach(c=>{if(c.textContent.includes(n))c.classList.add('selected')});updateSelectedInfo()}
+function selectPlayer(n){selectedPlayer=n;document.querySelectorAll('.player-tag').forEach(t=>t.classList.remove('selected'));document.querySelectorAll('.player-tag').forEach(t=>{if(t.textContent.includes(n))t.classList.add('selected')});updateSelectedInfo()}
+function clearSelection(){selectedPlayer=null;selectedIdentity=null;document.querySelectorAll('.player-tag').forEach(t=>t.classList.remove('selected'));document.querySelectorAll('.identity-card').forEach(c=>c.classList.remove('selected'));updateSelectedInfo()}
+function updateSelectedInfo(){const i=document.getElementById('selectedInfo');if(selectedPlayer&&selectedIdentity){const all=[...IDENTITIES.goose,...IDENTITIES.duck,...IDENTITIES.neutral];const id=all.find(x=>x.name===selectedIdentity);i.textContent=`选中：${selectedPlayer} ${id?id.avatar:''} ${selectedIdentity}`}else if(selectedPlayer){i.textContent=`选中：${selectedPlayer}（请选择身份）`}else{i.textContent='当前选中：无'}}
+function markIdentity(type){if(!selectedPlayer){alert('请先点击玩家标签');return}if(!selectedIdentity){alert('请先选择身份');return}const all=[...IDENTITIES.goose,...IDENTITIES.duck,...IDENTITIES.neutral];const id=all.find(x=>x.name===selectedIdentity);const camp=getIdentityCamp(selectedIdentity);const idx=markedPlayers.findIndex(m=>m.player===selectedPlayer);const data={player:selectedPlayer,identity:selectedIdentity,avatar:id?id.avatar:'❓',type:type,camp:camp,solo:false};if(idx>=0){data.solo=markedPlayers[idx].solo;markedPlayers[idx]=data}else{markedPlayers.push(data)}renderMarkedPlayers();clearSelection();save()}
+function markSolo(){if(!selectedPlayer){alert('请先点击玩家标签');return}const idx=markedPlayers.findIndex(m=>m.player===selectedPlayer);if(idx>=0){markedPlayers[idx].solo=!markedPlayers[idx].solo}else{markedPlayers.push({player:selectedPlayer,identity:'',avatar:'🚶',type:'solo',camp:'goose',solo:true})}renderMarkedPlayers();clearSelection();save()}
+function renderMarkedPlayers(){const c=document.getElementById('markedPlayers');document.getElementById('markedCount').textContent=markedPlayers.length;if(markedPlayers.length===0){c.innerHTML='<p style="color:#a48e6b;font-size:.8rem">暂无标记</p>';return}c.innerHTML=markedPlayers.map((m,i)=>{const tl=m.type==='suspicious'?'⚠️可疑':m.type==='confirmed'?'✅确认':'🚶单走';const sb=m.solo?'<span class="solo-badge">🚶单走</span>':'';return`<div class="marked-player-card ${m.camp}"><span class="avatar">${m.avatar}</span><span class="name">${m.player}</span><span class="identity">${m.identity}</span><span>${tl}</span>${sb}<button class="remove-btn" onclick="removeMarked(${i})">✕</button></div>`}).join('')}
+function removeMarked(i){markedPlayers.splice(i,1);renderMarkedPlayers();save()}
+function createGroupSelects(){const c=document.getElementById('groupSelects');c.innerHTML='';for(let i=0;i<GROUP_COUNT;i++){const s=document.createElement('select');s.id='groupSelect_'+i;s.innerHTML='<option value="">—玩家—</option>';s.onchange=updateSpeechSelects;c.appendChild(s)}updateGroupOptions()}
+function updateGroupOptions(){for(let i=0;i<GROUP_COUNT;i++){const s=document.getElementById('groupSelect_'+i);if(!s)continue;const v=s.value;let o='<option value="">—玩家—</option>';players.forEach(p=>o+=`<option value="${p}">${p}</option>`);s.innerHTML=o;if(players.includes(v))s.value=v}}
+function addPlayer(){const i=document.getElementById('playerInput');const n=i.value.trim();if(!n)return alert('请输入玩家昵称');if(players.length>=MAX_PLAYERS)return alert('已满16人');if(players.includes(n))return alert('玩家已存在');players.push(n);i.value='';renderPlayers();updateGroupOptions();save()}
+function quickAdd16(){const p=['玩家1','玩家2','玩家3','玩家4','玩家5','玩家6','玩家7','玩家8','玩家9','玩家10','玩家11','玩家12','玩家13','玩家14','玩家15','玩家16'];p.forEach(n=>{if(players.length<16&&!players.includes(n))players.push(n)});renderPlayers();updateGroupOptions();save()}
+function removePlayer(i){const n=players[i];players.splice(i,1);markedPlayers=markedPlayers.filter(m=>m.player!==n);renderPlayers();renderMarkedPlayers();updateGroupOptions();save()}
+function renderPlayers(){const c=document.getElementById('playerTags');document.getElementById('playerCount').textContent=players.length+'/16';if(!players.length){c.innerHTML='<p style="color:#a48e6b;font-size:.8rem">暂无玩家</p>';return}c.innerHTML=players.map((n,i)=>`<div class="player-tag" onclick="selectPlayer('${n}')">${n}<button onclick="event.stopPropagation();removePlayer(${i})">✕</button></div>`).join('')}
+function getGroup(){const g=[];for(let i=0;i<GROUP_COUNT;i++){const s=document.getElementById('groupSelect_'+i);if(s&&s.value&&!g.includes(s.value))g.push(s.value)}return g}
+function updateSpeechSelects(){const g=getGroup();document.querySelectorAll('.speech-item select').forEach(s=>{const v=s.value;let o='<option value="">—发言者—</option>';g.forEach(p=>o+=`<option value="${p}">${p}</option>`);s.innerHTML=o;if(g.includes(v))s.value=v})}
+function addSpeechItem(){const c=document.getElementById('speechItems');const g=getGroup();if(!g.length)return alert('请先选择抱团成员');const d=document.createElement('div');d.className='speech-item';d.innerHTML=`<select>${g.map(p=>`<option value="${p}">${p}</option>`).join('')}</select><input type="text" placeholder="发言内容..." maxlength="100"><button class="remove-speech" onclick="this.parentElement.remove()">✕</button>`;c.appendChild(d)}
+function getSpeeches(){const s=[];document.querySelectorAll('.speech-item').forEach(item=>{const sel=item.querySelector('select'),inp=item.querySelector('input');if(sel&&sel.value&&inp&&inp.value.trim())s.push({player:sel.value,content:inp.value.trim()})});return s}
+function resetGroupSelects(){for(let i=0;i<GROUP_COUNT;i++)document.getElementById('groupSelect_'+i).value='';document.getElementById('speechItems').innerHTML=''}
+function addGroupRecord(susp){const g=getGroup();if(!g.length)return alert('请至少选1人');const r=document.getElementById('roundNumber').value||'1';const sp=getSpeeches();groupRecords.unshift({id:Date.now(),round:parseInt(r),members:[...g],speeches:sp,suspicious:susp,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})});renderRoundGroups();resetGroupSelects();save()}
+function renderRoundGroups(){const c=document.getElementById('roundGroups');document.getElementById('groupRecordCount').textContent=groupRecords.length;if(!groupRecords.length){c.innerHTML='<p style="color:#a48e6b;font-size:.8rem;text-align:center">暂无抱团记录</p>';return}const rounds=[...new Set(groupRecords.map(r=>r.round))].sort((a,b)=>a-b);let h='';rounds.forEach(r=>{const rr=groupRecords.filter(x=>x.round===r);h+=`<div class="round-group"><div class="round-group-header"><span>🔄第${r}轮</span><span>${rr.length}条</span></div><div class="round-group-content">`;rr.forEach(rec=>{const gi=groupRecords.indexOf(rec);const sl=rec.suspicious?' ⚠️可疑':'';let sh='';if(rec.speeches&&rec.speeches.length)sh='<div class="speech-text">'+rec.speeches.map(s=>`${s.player}说:"${s.content}"`).join('；')+'</div>';h+=`<div class="group-record-item"><button class="delete-btn" onclick="deleteGroupRecord(${gi})">✕</button>${sl} ${rec.members.join(' + ')}${sh}<button class="edit-btn" onclick="openEdit(${gi})">✏️修改</button></div>`});h+='</div></div>'});c.innerHTML=h}
+function deleteGroupRecord(i){groupRecords.splice(i,1);renderRoundGroups();save()}
+function openEdit(i){editingGroupIndex=i;const rec=groupRecords[i];const area=document.getElementById('editSpeechArea');area.innerHTML='';const md=document.createElement('div');md.style.marginBottom='8px';md.style.fontSize='.85rem';md.innerHTML=`<strong>第${rec.round}轮:</strong> ${rec.members.join(' + ')}`;area.appendChild(md);(rec.speeches||[]).forEach(s=>addEditSpeechItem(area,s.player,s.content,rec.members));const ab=document.createElement('button');ab.textContent='➕添加发言';ab.style.fontSize='.75rem';ab.onclick=()=>addEditSpeechItem(area,'','',rec.members);area.appendChild(ab);document.getElementById('editModal').style.display='flex'}
+function addEditSpeechItem(area,p,c,m){const d=document.createElement('div');d.className='speech-item';d.innerHTML=`<select>${m.map(x=>`<option value="${x}" ${x===p?'selected':''}>${x}</option>`).join('')}</select><input type="text" value="${c}" maxlength="100"><button class="remove-speech" onclick="this.parentElement.remove()">✕</button>`;area.appendChild(d)}
+function saveEdit(){const area=document.getElementById('editSpeechArea');const sp=[];area.querySelectorAll('.speech-item').forEach(item=>{const s=item.querySelector('select'),i=item.querySelector('input');if(s&&s.value&&i&&i.value.trim())sp.push({player:s.value,content:i.value.trim()})});groupRecords[editingGroupIndex].speeches=sp;renderRoundGroups();closeEdit();save()}
+function closeEdit(){document.getElementById('editModal').style.display='none';editingGroupIndex=null}
+function addImportant(){const i=document.getElementById('importantInput');const v=i.value.trim();if(!v)return alert('请输入线索');importantNotes.unshift({id:Date.now(),content:v,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})});i.value='';renderImportantNotes();save()}
+function renderImportantNotes(){const c=document.getElementById('notesList');if(!importantNotes.length){c.innerHTML='<p style="color:#a48e6b;font-size:.8rem;text-align:center">暂无线索</p>';return}c.innerHTML=importantNotes.map((n,i)=>`<div class="note-item"><span>📋 ${n.content}</span><span style="font-size:.7rem;color:#8b7a5e">${n.time}<button class="delete-btn" onclick="deleteImportant(${i})">✕</button></span></div>`).join('')}
+function deleteImportant(i){importantNotes.splice(i,1);renderImportantNotes();save()}
+function clearAll(){if(confirm('清空所有记录？')){markedPlayers=[];groupRecords=[];importantNotes=[];renderMarkedPlayers();renderRoundGroups();renderImportantNotes();save()}}
+function copyAll(){let t='🦆鹅鸭杀记录\n';if(markedPlayers.length){t+='\n【身份标记】\n';markedPlayers.forEach(m=>{const tl=m.type==='suspicious'?'⚠️可疑':m.type==='confirmed'?'✅确认':'🚶单走';const sl=m.solo?' 🚶单走':'';t+=`${m.player} ${m.avatar} ${m.identity} ${tl}${sl}\n`})}if(groupRecords.length){t+='\n【抱团记录】\n';const rounds=[...new Set(groupRecords.map(r=>r.round))].sort((a,b)=>a-b);rounds.forEach(r=>{t+=`\n第${r}轮:\n`;groupRecords.filter(x=>x.round===r).forEach(rec=>{const sl=rec.suspicious?' ⚠️可疑':'';t+=`  ${rec.members.join(' + ')}${sl}`;if(rec.speeches&&rec.speeches.length)t+=` | ${rec.speeches.map(s=>`${s.player}说:"${s.content}"`).join('；')}`;t+='\n'})})}if(importantNotes.length){t+='\n【重要线索】\n';importantNotes.forEach(n=>t+=`${n.content}\n`)}navigator.clipboard.writeText(t).then(()=>alert('已复制')).catch(()=>alert('复制失败'))}
+init();
+</script>
+</body>
+</html>
